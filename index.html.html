@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>东东健身 — 补剂介绍 · 排行 · 比价</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --bg2: #16181c;
+    --bg3: #1e2026;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0f0f0;
+    --text2: #9a9fa8;
+    --text3: #6b7280;
+    --accent: #22c55e;
+    --accent2: #16a34a;
+    --accent-bg: rgba(34,197,94,0.1);
+    --danger: #ef4444;
+    --gold: #f59e0b;
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14,15,17,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-tab {
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    color: var(--text2);
+    background: transparent;
+    transition: all 0.18s;
+    font-family: inherit;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--bg3); }
+  .nav-tab.active {
+    background: var(--accent-bg);
+    border-color: rgba(34,197,94,0.3);
+    color: var(--accent);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34,197,94,0.12), transparent);
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(34,197,94,0.3);
+    color: var(--accent);
+    background: var(--accent-bg);
+    margin-bottom: 1.2rem;
+    letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 30%, #22c55e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+  .hero p {
+    margin-top: 1rem;
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 2.5rem 2rem 4rem; max-width: 1100px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ── SUPPLEMENT CARDS ── */
+  .suppl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .suppl-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    cursor: pointer;
+    transition: border-color 0.18s, transform 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .suppl-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent-bg), transparent);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .suppl-card:hover { border-color: rgba(34,197,94,0.4); transform: translateY(-2px); }
+  .suppl-card:hover::before { opacity: 1; }
+  .suppl-card.selected { border-color: var(--accent); }
+  .suppl-card.selected::before { opacity: 1; }
+  .suppl-icon { font-size: 32px; margin-bottom: 10px; position: relative; }
+  .suppl-name { font-size: 16px; font-weight: 700; position: relative; }
+  .suppl-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid rgba(34,197,94,0.25);
+    margin-top: 6px;
+    position: relative;
+  }
+  .suppl-short { font-size: 13px; color: var(--text2); margin-top: 8px; position: relative; }
+
+  .detail-panel {
+    margin-top: 1.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .detail-panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .detail-panel p { font-size: 14px; color: var(--text2); line-height: 1.8; }
+  .dosage-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .dosage-pill {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--accent);
+  }
+
+  /* ── RANK ── */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--bg2);
+    color: var(--text2);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+
+  .search-bar {
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 1rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-bar:focus { border-color: var(--accent); }
+
+  .rank-table { width: 100%; border-collapse: collapse; }
+  .rank-table thead th {
+    font-size: 12px;
+    color: var(--text3);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .rank-table tbody tr { transition: background 0.12s; }
+  .rank-table tbody tr:hover { background: var(--bg2); }
+  .rank-table td { padding: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .rank-badge {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .rank-1 { background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); }
+  .rank-2 { background: rgba(156,163,175,0.15); color: #9ca3af; border: 1px solid rgba(156,163,175,0.3); }
+  .rank-3 { background: rgba(217,119,6,0.15); color: #d97706; border: 1px solid rgba(217,119,6,0.3); }
+  .rank-other { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+
+  .stars-bar { display: flex; align-items: center; gap: 6px; }
+  .star-filled { color: var(--gold); font-size: 13px; }
+  .star-empty { color: var(--bg3); font-size: 13px; }
+  .score-num { font-size: 13px; color: var(--text2); }
+
+  .cp-bar-wrap { width: 80px; height: 6px; background: var(--bg3); border-radius: 999px; overflow: hidden; }
+  .cp-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .origin-tag { font-size: 11px; padding: 3px 10px; border-radius: 999px; }
+  .origin-intl { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+  .origin-domestic { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(34,197,94,0.25); }
+
+  /* ── PRICE ── */
+  .api-notice {
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #93c5fd;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .api-notice strong { color: var(--blue); }
+
+  .price-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+  .price-card:hover { border-color: var(--border2); }
+  .price-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .price-brand { font-size: 15px; font-weight: 700; }
+  .price-cat-tag { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+  .platform-list { display: flex; gap: 10px; flex-wrap: wrap; }
+  .platform-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    min-width: 140px;
+    transition: border-color 0.15s;
+  }
+  .platform-item:hover { border-color: rgba(34,197,94,0.3); }
+  .platform-name { font-size: 12px; color: var(--text3); flex: 1; }
+  .platform-price { font-size: 16px; font-weight: 700; color: var(--danger); }
+  .platform-link {
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid rgba(34,197,94,0.3);
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: background 0.12s;
+  }
+  .platform-link:hover { background: var(--accent-bg); }
+  .loading-spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── API CODE SECTION ── */
+  .code-section {
+    margin-top: 3rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-title { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .code-lang { font-size: 11px; color: var(--text3); }
+  pre {
+    padding: 1.5rem;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e2e8f0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .c-comment { color: #6b7280; }
+  .c-keyword { color: #c084fc; }
+  .c-string { color: #86efac; }
+  .c-fn { color: #67e8f9; }
+  .c-num { color: #fb923c; }
+  .c-var { color: #fde68a; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text3);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  /* ── UTILS ── */
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 1.8rem;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>💪</span>
+    <span>东东健身</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('intro')">补剂介绍</button>
+    <button class="nav-tab" onclick="switchTab('rank')">品牌排行</button>
+    <button class="nav-tab" onclick="switchTab('price')">多平台比价</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">SUPPLEMENT GUIDE 2025</div>
+  <h1>健身补剂指南</h1>
+  <p>科学科普 · 权威排行 · 跨平台实时比价，帮你做出最聪明的补剂选择</p>
+</div>
+
+<!-- ─────────────── 补剂介绍 ─────────────── -->
+<section id="intro" class="section active">
+  <div class="section-title">补剂科普</div>
+  <div class="section-sub">点击任意卡片查看详细介绍、功效与推荐剂量</div>
+  <div class="suppl-grid" id="supplGrid"></div>
+  <div id="detailPanel" class="detail-panel hidden">
+    <h3 id="detailTitle"></h3>
+    <p id="detailLong"></p>
+    <div class="dosage-row" id="dosageRow"></div>
+  </div>
+</section>
+
+<!-- ─────────────── 品牌排行 ─────────────── -->
+<section id="rank" class="section">
+  <div class="section-title">品牌排行榜</div>
+  <div class="section-sub">综合口碑、成分品质与性价比排列，支持按类别筛选</div>
+  <div class="filter-row" id="rankFilters">
+    <button class="filter-btn active" onclick="filterRank('all',this)">全部</button>
+    <button class="filter-btn" onclick="filterRank('protein',this)">蛋白粉</button>
+    <button class="filter-btn" onclick="filterRank('creatine',this)">肌酸</button>
+    <button class="filter-btn" onclick="filterRank('preworkout',this)">前训练</button>
+    <button class="filter-btn" onclick="filterRank('vitamin',this)">维生素</button>
+    <button class="filter-btn" onclick="filterRank('recovery',this)">恢复&消炎</button>
+    <button class="filter-btn" onclick="filterRank('hormone',this)">激素&睡眠</button>
+    <button class="filter-btn" onclick="filterRank('energy',this)">能量&泵感</button>
+  </div>
+  <input class="search-bar" type="text" placeholder="🔍 搜索品牌名称..." oninput="searchBrand(this.value)" id="rankSearch" />
+  <table class="rank-table">
+    <thead>
+      <tr>
+        <th>排名</th>
+        <th>品牌 / 简介</th>
+        <th>类型</th>
+        <th>评分</th>
+        <th>性价比</th>
+        <th>产地</th>
+      </tr>
+    </thead>
+    <tbody id="rankBody"></tbody>
+  </table>
+</section>
+
+<!-- ─────────────── 多平台比价 ─────────────── -->
+<section id="price" class="section">
+  <div class="section-title">多平台比价</div>
+  <div class="section-sub">跨平台价格对比，一键直达购买页面</div>
+
+  <div class="api-notice">
+    <span>ℹ️</span>
+    <div>
+      <strong>关于实时价格：</strong>
+      下方展示的是近期参考价格数据。要获取真正的实时价格，需要接入
+      <strong>京东联盟 / 淘宝联盟 / 拼多多开放平台</strong> 等电商API。
+      页面底部提供完整的 API 对接代码示例，可直接复制使用。
+    </div>
+  </div>
+
+  <div class="filter-row" id="priceFilters">
+    <button class="filter-btn active" onclick="filterPrice('all',this)">全部</button>
+    <button class="filter-btn" onclick="filterPrice('protein',this)">蛋白粉</button>
+    <button class="filter-btn" onclick="filterPrice('creatine',this)">肌酸</button>
+    <button class="filter-btn" onclick="filterPrice('preworkout',this)">前训练</button>
+    <button class="filter-btn" onclick="filterPrice('recovery',this)">恢复&消炎</button>
+    <button class="filter-btn" onclick="filterPrice('hormone',this)">激素&睡眠</button>
+    <button class="filter-btn" onclick="filterPrice('energy',this)">能量&泵感</button>
+  </div>
+
+  <div id="priceList"></div>
+
+  <!-- API CODE BLOCK -->
+  <div class="code-section">
+    <div class="code-header">
+      <span class="code-title">📦 京东联盟 API 实时价格接入示例</span>
+      <span class="code-lang">JavaScript · Node.js</span>
+    </div>
+    <pre><span class="c-comment">// ══════════════════════════════════════════════════════
+// 步骤1：在京东联盟申请API权限
+//   https://union.jd.com/  → 注册账号 → 获取 appKey & secretKey
+// ══════════════════════════════════════════════════════</span>
+
+<span class="c-keyword">const</span> <span class="c-var">crypto</span> = <span class="c-fn">require</span>(<span class="c-string">'crypto'</span>);
+<span class="c-keyword">const</span> <span class="c-var">axios</span>  = <span class="c-fn">require</span>(<span class="c-string">'axios'</span>);
+
+<span class="c-keyword">const</span> <span class="c-var">APP_KEY</span>    = <span class="c-string">'你的AppKey'</span>;
+<span class="c-keyword">const</span> <span class="c-var">SECRET_KEY</span> = <span class="c-string">'你的SecretKey'</span>;
+<span class="c-keyword">const</span> <span class="c-var">JD_API_URL</span> = <span class="c-string">'https://api.jd.com/routerjson'</span>;
+
+<span class="c-comment">// ── 生成签名（京东要求 MD5 签名） ──────────────────────</span>
+<span class="c-keyword">function</span> <span class="c-fn">signRequest</span>(<span class="c-var">params</span>, <span class="c-var">secret</span>) {
+  <span class="c-keyword">const</span> <span class="c-var">keys</span> = <span class="c-var">Object</span>.<span class="c-fn">keys</span>(<span class="c-var">params</span>).<span class="c-fn">sort</span>();
+  <span class="c-keyword">let</span> <span class="c-var">str</span> = <span class="c-var">secret</span>;
+  <span class="c-var">keys</span>.<span class="c-fn">forEach</span>(<span class="c-var">k</span> => { <span class="c-var">str</span> += <span class="c-var">k</span> + <span class="c-var">params</span>[<span class="c-var">k</span>]; });
+  <span class="c-var">str</span> += <span class="c-var">secret</span>;
+  <span class="c-keyword">return</span> <span class="c-var">crypto</span>.<span class="c-fn">createHash</span>(<span class="c-string">'md5'</span>).<span class="c-fn">update</span>(<span class="c-var">str</span>).<span class="c-fn">digest</span>(<span class="c-string">'hex'</span>).<span class="c-fn">toUpperCase</span>();
+}
+
+<span class="c-comment">// ── 搜索商品并获取实时价格 ────────────────────────────</span>
+<span class="c-keyword">async function</span> <span class="c-fn">searchProducts</span>(<span class="c-var">keyword</span>, <span class="c-var">pageSize</span> = <span class="c-num">10</span>) {
+  <span class="c-keyword">const</span> <span class="c-var">params</span> = {
+    method:    <span class="c-string">'jd.union.open.goods.query'</span>,
+    app_key:   <span class="c-var">APP_KEY</span>,
+    timestamp: <span class="c-keyword">new</span> <span class="c-var">Date</span>().<span class="c-fn">toISOString</span>().<span class="c-fn">replace</span>(<span class="c-string">'T'</span>, <span class="c-string">' '</span>).<span class="c-fn">slice</span>(<span class="c-num">0</span>, <span class="c-num">19</span>),
+    v:         <span class="c-string">'1.0'</span>,
+    format:    <span class="c-string">'json'</span>,
+    paramJson: <span class="c-var">JSON</span>.<span class="c-fn">stringify</span>({
+      goodsReqDTO: {
+        keyword:  <span class="c-var">keyword</span>,
+        pageIndex: <span class="c-num">1</span>,
+        pageSize:  <span class="c-var">pageSize</span>,
+        sortName:  <span class="c-string">'price'</span>,
+        sort:      <span class="c-string">'asc'</span>,
+      }
+    })
+  };
+  params.sign = <span class="c-fn">signRequest</span>(<span class="c-var">params</span>, <span class="c-var">SECRET_KEY</span>);
+
+  <span class="c-keyword">const</span> { <span class="c-var">data</span> } = <span class="c-keyword">await</span> <span class="c-var">axios</span>.<span class="c-fn">post</span>(<span class="c-var">JD_API_URL</span>, <span class="c-keyword">new</span> <span class="c-var">URLSearchParams</span>(<span class="c-var">params</span>));
+  <span class="c-keyword">const</span> <span class="c-var">goods</span> = <span class="c-var">data</span>?.goodsQueryResultDTO?.goodsInfoList ?? [];
+
+  <span class="c-keyword">return</span> <span class="c-var">goods</span>.<span class="c-fn">map</span>(<span class="c-var">g</span> => ({
+    name:     <span class="c-var">g</span>.skuName,
+    price:    (<span class="c-var">g</span>.lowestPrice / <span class="c-num">100</span>).<span class="c-fn">toFixed</span>(<span class="c-num">2</span>),   <span class="c-comment">// 分 → 元</span>
+    shopName: <span class="c-var">g</span>.shopName,
+    imageUrl: <span class="c-var">g</span>.imageInfo?.imageList?.[<span class="c-num">0</span>]?.imageUrl,
+    skuId:    <span class="c-var">g</span>.skuId,
+    link:     <span class="c-string">`https://item.jd.com/<span class="c-var">${g.skuId}</span>.html`</span>,
+  }));
+}
+
+<span class="c-comment">// ── 使用示例 ──────────────────────────────────────────</span>
+(<span class="c-keyword">async</span> () => {
+  <span class="c-keyword">const</span> <span class="c-var">results</span> = <span class="c-keyword">await</span> <span class="c-fn">searchProducts</span>(<span class="c-string">'乳清蛋白 Optimum Nutrition'</span>);
+  <span class="c-var">console</span>.<span class="c-fn">log</span>(<span class="c-var">results</span>);
+  <span class="c-comment">// [{ name: 'ON金标乳清...', price: '368.00', link: 'https://...' }, ...]</span>
+})();
+</pre>
+  </div>
+
+  <div class="code-section" style="margin-top:1rem;">
+    <div class="code-header">
+      <span class="code-title">🛒 淘宝/天猫联盟 API 价格查询</span>
+      <span class="code-lang">JavaScript · Node.js</span>
+    </div>
+    <pre><span class="c-comment">// 淘宝联盟 (阿里妈妈) API
+// 申请地址: https://pub.alimama.com/ → 推广管理 → API接口</span>
+
+<span class="c-keyword">const</span> <span class="c-var">axios</span>  = <span class="c-fn">require</span>(<span class="c-string">'axios'</span>);
+<span class="c-keyword">const</span> <span class="c-var">crypto</span> = <span class="c-fn">require</span>(<span class="c-string">'crypto'</span>);
+
+<span class="c-keyword">const</span> <span class="c-var">TB_APP_KEY</span>    = <span class="c-string">'你的淘宝AppKey'</span>;
+<span class="c-keyword">const</span> <span class="c-var">TB_APP_SECRET</span> = <span class="c-string">'你的AppSecret'</span>;
+<span class="c-keyword">const</span> <span class="c-var">TB_API_URL</span>    = <span class="c-string">'https://eco.taobao.com/router/rest'</span>;
+
+<span class="c-keyword">function</span> <span class="c-fn">tbSign</span>(<span class="c-var">params</span>, <span class="c-var">secret</span>) {
+  <span class="c-keyword">const</span> <span class="c-var">sorted</span> = <span class="c-var">Object</span>.<span class="c-fn">entries</span>(<span class="c-var">params</span>).<span class="c-fn">sort</span>(([<span class="c-var">a</span>],[<span class="c-var">b</span>]) => <span class="c-var">a</span> > <span class="c-var">b</span> ? <span class="c-num">1</span> : <span class="c-num">-1</span>);
+  <span class="c-keyword">const</span> <span class="c-var">str</span> = <span class="c-var">secret</span> + <span class="c-var">sorted</span>.<span class="c-fn">map</span>(([<span class="c-var">k</span>,<span class="c-var">v</span>]) => <span class="c-var">k</span>+<span class="c-var">v</span>).<span class="c-fn">join</span>(<span class="c-string">''</span>) + <span class="c-var">secret</span>;
+  <span class="c-keyword">return</span> <span class="c-var">crypto</span>.<span class="c-fn">createHash</span>(<span class="c-string">'md5'</span>).<span class="c-fn">update</span>(<span class="c-var">str</span>).<span class="c-fn">digest</span>(<span class="c-string">'hex'</span>).<span class="c-fn">toUpperCase</span>();
+}
+
+<span class="c-keyword">async function</span> <span class="c-fn">tbSearchGoods</span>(<span class="c-var">keyword</span>) {
+  <span class="c-keyword">const</span> <span class="c-var">params</span> = {
+    method:      <span class="c-string">'taobao.tbk.dg.item.get'</span>,
+    app_key:     <span class="c-var">TB_APP_KEY</span>,
+    timestamp:   <span class="c-keyword">new</span> <span class="c-var">Date</span>().<span class="c-fn">toISOString</span>().<span class="c-fn">replace</span>(<span class="c-string">'T'</span>,<span class="c-string">' '</span>).<span class="c-fn">slice</span>(<span class="c-num">0</span>,<span class="c-num">19</span>),
+    format:      <span class="c-string">'json'</span>,
+    v:           <span class="c-string">'2.0'</span>,
+    sign_method: <span class="c-string">'md5'</span>,
+    q:           <span class="c-var">keyword</span>,
+    page_size:   <span class="c-num">10</span>,
+    sort:        <span class="c-string">'tk_total_sales_desc'</span>,
+  };
+  params.sign = <span class="c-fn">tbSign</span>(<span class="c-var">params</span>, <span class="c-var">TB_APP_SECRET</span>);
+
+  <span class="c-keyword">const</span> { <span class="c-var">data</span> } = <span class="c-keyword">await</span> <span class="c-var">axios</span>.<span class="c-fn">get</span>(<span class="c-var">TB_API_URL</span>, { params: <span class="c-var">params</span> });
+  <span class="c-keyword">const</span> <span class="c-var">items</span> = <span class="c-var">data</span>?.tbk_dg_item_get_response?.result?.result_list?.map_data ?? [];
+
+  <span class="c-keyword">return</span> <span class="c-var">items</span>.<span class="c-fn">map</span>(<span class="c-var">i</span> => ({
+    name:     <span class="c-var">i</span>.item_basic_info.title,
+    price:    <span class="c-var">i</span>.price_promotion_info.zk_final_price,
+    shopName: <span class="c-var">i</span>.item_basic_info.nick,
+    itemId:   <span class="c-var">i</span>.item_basic_info.item_id,
+    link:     <span class="c-string">`https://item.taobao.com/item.htm?id=<span class="c-var">${i.item_basic_info.item_id}</span>`</span>,
+  }));
+}
+</pre>
+  </div>
+
+  <div class="code-section" style="margin-top:1rem;">
+    <div class="code-header">
+      <span class="code-title">🌐 前端调用后端API并渲染实时价格</span>
+      <span class="code-lang">JavaScript · 前端</span>
+    </div>
+    <pre><span class="c-comment">// 假设你已将上述 Node.js 代码部署为后端接口
+// 例如: GET /api/prices?keyword=乳清蛋白 → 返回价格列表</span>
+
+<span class="c-keyword">async function</span> <span class="c-fn">fetchLivePrices</span>(<span class="c-var">keyword</span>) {
+  <span class="c-keyword">const</span> <span class="c-var">el</span> = <span class="c-var">document</span>.<span class="c-fn">getElementById</span>(<span class="c-string">'priceList'</span>);
+  <span class="c-var">el</span>.innerHTML = <span class="c-string">'&lt;span class="loading-spinner"&gt;&lt;/span&gt; 正在获取最新价格...'</span>;
+
+  <span class="c-keyword">try</span> {
+    <span class="c-keyword">const</span> <span class="c-var">res</span>  = <span class="c-keyword">await</span> <span class="c-fn">fetch</span>(<span class="c-string">`/api/prices?keyword=<span class="c-var">${encodeURIComponent(keyword)}</span>`</span>);
+    <span class="c-keyword">const</span> <span class="c-var">data</span> = <span class="c-keyword">await</span> <span class="c-var">res</span>.<span class="c-fn">json</span>();
+
+    <span class="c-var">el</span>.innerHTML = <span class="c-var">data</span>.<span class="c-fn">map</span>((<span class="c-var">item</span>, <span class="c-var">i</span>) => <span class="c-string">`
+      &lt;div class="price-card"&gt;
+        &lt;div class="price-card-header"&gt;
+          &lt;span class="price-brand"&gt;${<span class="c-var">item</span>.name}&lt;/span&gt;
+          &lt;span class="price-cat-tag"&gt;${<span class="c-var">item</span>.shopName}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="platform-list"&gt;
+          &lt;div class="platform-item"&gt;
+            &lt;span class="platform-name"&gt;京东&lt;/span&gt;
+            &lt;span class="platform-price"&gt;¥${<span class="c-var">item</span>.jdPrice ?? <span class="c-string">'--'</span>}&lt;/span&gt;
+            &lt;a href="${<span class="c-var">item</span>.jdLink}" target="_blank" class="platform-link"&gt;去买 →&lt;/a&gt;
+          &lt;/div&gt;
+          &lt;div class="platform-item"&gt;
+            &lt;span class="platform-name"&gt;天猫&lt;/span&gt;
+            &lt;span class="platform-price"&gt;¥${<span class="c-var">item</span>.tbPrice ?? <span class="c-string">'--'</span>}&lt;/span&gt;
+            &lt;a href="${<span class="c-var">item</span>.tbLink}" target="_blank" class="platform-link"&gt;去买 →&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    `</span>).<span class="c-fn">join</span>(<span class="c-string">''</span>);
+  } <span class="c-keyword">catch</span> (<span class="c-var">err</span>) {
+    <span class="c-var">el</span>.innerHTML = <span class="c-string">'&lt;p style="color:#ef4444"&gt;价格获取失败，请检查API配置&lt;/p&gt;'</span>;
+  }
+}
+
+<span class="c-comment">// 页面加载时调用</span>
+<span class="c-fn">fetchLivePrices</span>(<span class="c-string">'乳清蛋白'</span>);
+</pre>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  &copy; 2025 东东健身 · 数据仅供参考，购买前请核实实时价格
+</footer>
+
+<script>
+/* ═══════════════ 数据 ═══════════════ */
+const suppls = [
+  { id:'protein',    icon:'🥛', name:'乳清蛋白',    tag:'增肌必备',   short:'快速吸收，促进肌肉合成',
+    long:'乳清蛋白是最主流的运动补剂，来源于牛奶提炼过程中的副产品。其BCAA含量高、吸收速度快（约1小时），适合训练后30分钟内补充。分为浓缩型WPC（70-80%纯度）、分离型WPI（90%+，低乳糖）和水解型WPH（预消化，最贵），纯度越高越适合乳糖不耐受人群。',
+    dosage:['每次20-30g', '训练后服用', '可溶于水或牛奶', '每日总蛋白1.6-2.2g/kg体重'] },
+  { id:'creatine',   icon:'⚡', name:'肌酸',         tag:'力量提升',   short:'增强爆发力和最大力量',
+    long:'肌酸一水化合物是科学证据最充分的力量类补剂之一，也是最廉价有效的补剂。通过增加肌肉中磷酸肌酸储量，为高强度短时间运动（<10秒）提供更多ATP。长期服用可提升最大力量约5-15%，并因水分入胞轻微增加体重1-2kg。需配合足量饮水。',
+    dosage:['每天3-5g', '无需冲击期', '配足量水服用', '长期每日服用'] },
+  { id:'bcaa',       icon:'🔬', name:'BCAA',          tag:'抗分解',     short:'减少训练中肌肉分解代谢',
+    long:'支链氨基酸由亮氨酸、异亮氨酸和缬氨酸三种必需氨基酸组成，比例通常2:1:1或4:1:1。在空腹训练或长时间有氧运动（>90分钟）中可减少肌肉分解，并降低主观疲劳感。注意：若日常蛋白质摄入已充足（1.8g/kg以上），额外补充意义有限。',
+    dosage:['5-10g/次', '训练中或训练后', '空腹训练时效果更佳', '有氧运动时可尝试'] },
+  { id:'preworkout', icon:'🚀', name:'前训练',        tag:'提升状态',   short:'提神醒脑，增强运动表现',
+    long:'前训练通常含咖啡因（150-300mg）、β-丙氨酸（减少乳酸堆积，可能引起皮肤刺痒感）、精氨酸/瓜氨酸（扩血管改善泵感），部分含肌酸和BCAA。可显著提升专注力、耐力和训练动力。建议循环使用（8周用4周停）避免耐受，下午5点后不建议服用。',
+    dosage:['训练前30-45分钟', '按产品说明剂量', '避免下午5点后服用', '循环使用8周停4周'] },
+  { id:'omega3',     icon:'🐟', name:'Omega-3鱼油',  tag:'全能健康',   short:'消炎抗氧化，关节心血管保护',
+    long:'EPA和DHA是对人体最有益的Omega-3脂肪酸。运动员可减轻训练后炎症反应，改善关节健康，加速恢复。同时对心血管、大脑认知、眼睛健康有长期益处。选购时注意看每粒EPA+DHA合计含量（建议≥600mg），而非鱼油总量。',
+    dosage:['EPA+DHA合计2-3g/天', '随餐服用吸收更佳', '冷藏开封后的产品', '优先选高纯度小球藻型'] },
+  { id:'vitamin',    icon:'💊', name:'复合维生素',   tag:'基础保障',   short:'补充日常饮食营养缺口',
+    long:'大强度训练会增加对多种微量营养素的需求，特别是维生素D、B族维生素、锌、镁和铁。复合维生素是保底补充方案，适合饮食不规律或挑食者。注意避免超过UL（可耐受上限）的剂量，定期检测血液中维生素D水平尤为重要。',
+    dosage:['1片/天', '随早餐服用', '不宜空腹', '定期检测是否真正缺乏'] },
+  { id:'zma',        icon:'🔩', name:'锌镁片 ZMA',   tag:'睡眠恢复',   short:'提升睾酮水平，改善睡眠质量',
+    long:'ZMA由锌（Zinc）、镁（Magnesium）和维生素B6组成。锌对睾酮合成、免疫功能和蛋白质代谢至关重要；镁参与300多种酶促反应，并有助于放松神经肌肉、改善深度睡眠。高强度训练者容易因出汗流失锌镁，导致恢复变慢和睡眠质量下降，ZMA是针对性补充的有效方案。',
+    dosage:['睡前30-60分钟', '空腹或轻食后服用', '避免与钙同时服用（竞争吸收）', '锌11-25mg/镁200-400mg为参考量'] },
+  { id:'beetroot',   icon:'🫀', name:'甜菜根粉',     tag:'耐力提升',   short:'天然NO前体，提升有氧耐力',
+    long:'甜菜根富含硝酸盐，进入体内后被转化为一氧化氮（NO），可扩张血管、降低运动时的氧耗，从而提升有氧耐力表现。研究显示，补充甜菜根汁可将耐力运动成绩提升1-3%，对跑步、骑行、游泳等有氧项目尤为有效。同时含有甜菜碱，有助于心血管健康。',
+    dosage:['500mg-1g硝酸盐当量/次', '训练前2-3小时服用', '连续服用5-7天效果更佳', '避免用漱口水（会杀灭口腔细菌影响转化）'] },
+  { id:'curcumin',   icon:'🌿', name:'姜黄素',       tag:'消炎恢复',   short:'强效天然消炎，减少训练后酸痛',
+    long:'姜黄素是姜黄根中的活性多酚类成分，具有强效的抗炎和抗氧化作用，可抑制NF-κB信号通路，减少训练后的炎症反应和肌肉酸痛（DOMS）。注意：姜黄素本身吸收率极低，必须选择含有黑胡椒素（Piperine/BioPerine）或脂质体姜黄素的配方，才能显著提升生物利用度（可增加20倍以上）。',
+    dosage:['500-1000mg/天', '随含脂肪的餐食服用', '必须配合黑胡椒素配方', '训练后服用效果最佳'] },
+  { id:'coq10',      icon:'✨', name:'辅酶Q10',      tag:'细胞能量',   short:'线粒体能量代谢，心血管保护',
+    long:'辅酶Q10（CoQ10）是细胞线粒体中产生ATP的关键辅因子，同时是强效脂溶性抗氧化剂。随年龄增长，体内CoQ10水平会下降。对于运动员而言，可减少运动性氧化应激，改善运动后恢复。服用他汀类降脂药者尤其需要补充，因他汀会显著降低体内CoQ10水平。',
+    dosage:['100-300mg/天', '随含脂肪的餐食服用（脂溶性）', '泛醇（Ubiquinol）形式吸收率更高', '中老年运动员尤为推荐'] },
+  { id:'ricepowder', icon:'🌾', name:'米糊（碳水粉）', tag:'能量补充',  short:'快速补充糖原，训练后恢复',
+    long:'米糊/米粉是以大米为原料的速溶碳水化合物补剂，升糖指数中高，适合训练后快速补充糖原储量。相比麦芽糊精，米糊更天然、消化温和，适合肠胃敏感人群。可与乳清蛋白混合制作训练后恢复饮，碳水与蛋白质比例建议约2-4:1，有助于促进胰岛素分泌从而加速肌肉合成。',
+    dosage:['训练后30分钟内', '50-100g碳水当量', '与蛋白粉混合服用', '长时间耐力运动中也可补充'] },
+  { id:'nitropump',  icon:'💥', name:'氮泵',          tag:'极限泵感',   short:'扩张血管，极致充血泵感',
+    long:'氮泵类产品的核心成分通常为L-精氨酸、L-瓜氨酸（或瓜氨酸苹果酸盐），通过促进一氧化氮生成来扩张血管，增加训练中的肌肉充血感（泵感）。其中瓜氨酸的效果优于精氨酸，因其生物利用度更高。部分产品含咖啡因（则与前训练功能重叠），纯氮泵产品不含刺激性成分，可在下午晚些时候使用。',
+    dosage:['L-瓜氨酸6-8g/次', '训练前30-60分钟', '空腹吸收更快', '可与前训练搭配增强效果'] },
+  { id:'betaalanine',icon:'🔥', name:'β-丙氨酸',     tag:'抗乳酸',     short:'减少乳酸堆积，延长高强度耐力',
+    long:'β-丙氨酸是合成肌肽（Carnosine）的限速前体，肌肽是肌肉中重要的pH缓冲剂，可中和运动中产生的乳酸，延缓肌肉酸痛感，从而延长高强度运动时间（通常对1-4分钟高强度区间最有效）。服用后约15-30分钟常出现皮肤刺痒/麻感（Paresthesia），这是正常生理反应，分次小剂量服用可减轻。',
+    dosage:['每天3.2-6.4g', '分2-4次服用可减少刺痒', '需持续服用4-6周见效', '对高强度间歇训练效果最佳'] },
+  { id:'liquidcal',  icon:'🦴', name:'液体钙',        tag:'骨骼关节',   short:'高吸收钙补充，维护骨密度',
+    long:'液体钙通常以柠檬酸钙或葡萄糖酸钙为主要成分，相比碳酸钙片，不需要胃酸辅助溶解，吸收率更高，且对肠胃刺激更小，适合胃酸分泌不足的人群。运动员因训练强度大，对钙的需求较高，充足的钙摄入有助于骨密度维持和预防应力性骨折，同时钙也参与肌肉收缩的信号传导。',
+    dosage:['每天1000-1200mg（分次）', '避免与锌镁同时服用', '配合维生素D3促进吸收', '餐后服用减少便秘'] },
+  { id:'ashwagandha', icon:'🌙', name:'南非醉茄（Ashwagandha）', tag:'抗压适应', short:'降低皮质醇，提升抗压与睾酮',
+    long:'南非醉茄（Withania somnifera）是阿育吠陀医学中最重要的适应原草药之一。现代研究表明，其活性成分withanolides可显著降低皮质醇（压力激素）水平，改善睡眠质量和认知表现。对运动员而言，已有研究显示每天300-600mg标准化提取物可提升最大力量（约10%）和睾酮水平，同时加速训练后恢复，减少肌肉损伤标志物。',
+    dosage:['300-600mg/天（KSM-66或Sensoril提取物）', '随餐或睡前服用', '持续8-12周见效', '甲状腺功能亢进者需谨慎'] },
+];
+
+const brands = [
+  { name:'Optimum Nutrition',     cat:'protein',    score:4.8, cp:4.5, origin:'intl',     detail:'全球蛋白粉销量第一，金标系列经典' },
+  { name:'Dymatize ISO100',       cat:'protein',    score:4.7, cp:4.4, origin:'intl',     detail:'高分离型乳清，超低脂肪乳糖' },
+  { name:'MyProtein',             cat:'protein',    score:4.6, cp:4.9, origin:'intl',     detail:'性价比最优，欧洲大牌口味多' },
+  { name:'MuscleTech Nitrotech',  cat:'protein',    score:4.4, cp:4.2, origin:'intl',     detail:'含肌酸强化配方，增肌效果佳' },
+  { name:'康比特',                cat:'protein',    score:4.2, cp:4.7, origin:'domestic', detail:'国产老品牌，性价比高' },
+  { name:'Creapure / AlzChem',    cat:'creatine',   score:4.9, cp:4.3, origin:'intl',     detail:'德国工艺，世界最纯肌酸原料' },
+  { name:'NOW Sports 肌酸',       cat:'creatine',   score:4.6, cp:4.8, origin:'intl',     detail:'纯肌酸一水化合物，无添加' },
+  { name:'C4 Original (Cellucor)',cat:'preworkout', score:4.5, cp:4.2, origin:'intl',     detail:'北美最畅销前训练，口味经典' },
+  { name:'Ghost Lifestyle',       cat:'preworkout', score:4.3, cp:3.9, origin:'intl',     detail:'潮牌风格，透明配方，口味丰富' },
+  { name:'汤臣倍健',              cat:'vitamin',    score:4.4, cp:4.5, origin:'domestic', detail:'国内上市品牌，维生素领导者' },
+  { name:'NOW Foods ZMA',         cat:'hormone',    score:4.7, cp:4.8, origin:'intl',     detail:'经典ZMA配方，性价比最高' },
+  { name:'KSM-66 Ashwagandha',    cat:'hormone',    score:4.8, cp:4.3, origin:'intl',     detail:'临床研究最多的南非醉茄提取物' },
+  { name:'Doctor\'s Best CoQ10',  cat:'recovery',   score:4.7, cp:4.5, origin:'intl',     detail:'BioPerine增强吸收，医级品质' },
+  { name:'Jarrow Curcumin 95',    cat:'recovery',   score:4.6, cp:4.4, origin:'intl',     detail:'含BioPerine，高浓度姜黄素' },
+  { name:'Beet It 甜菜根',        cat:'energy',     score:4.5, cp:4.2, origin:'intl',     detail:'英国运动营养品牌，硝酸盐含量有保障' },
+  { name:'Nutricost Beta-Alanine',cat:'energy',     score:4.6, cp:4.9, origin:'intl',     detail:'纯β-丙氨酸粉末，剂量灵活' },
+  { name:'Swolverine Nitric Oxide',cat:'energy',    score:4.4, cp:4.1, origin:'intl',     detail:'高剂量瓜氨酸苹果酸盐氮泵' },
+  { name:'Caltrate 钙尔奇液体钙', cat:'recovery',   score:4.5, cp:4.6, origin:'domestic', detail:'液体钙主流品牌，吸收温和' },
+  { name:'Now Foods 米糊蛋白',    cat:'protein',    score:4.3, cp:4.7, origin:'intl',     detail:'有机米糊，适合素食运动员' },
+];
+
+const priceData = [
+  { brand:'Optimum Nutrition Gold Standard 乳清 2.27kg', cat:'protein', prices:[
+    { platform:'京东', price:'¥368', link:'https://search.jd.com/Search?keyword=ON+金标乳清' },
+    { platform:'天猫', price:'¥385', link:'https://list.tmall.com/search_product.htm?q=ON乳清蛋白' },
+    { platform:'iHerb直邮', price:'¥299', link:'https://iherb.com/c/protein' },
+    { platform:'抖音', price:'¥359', link:'https://www.douyin.com' },
+  ]},
+  { brand:'MyProtein Impact Whey 乳清 1kg', cat:'protein', prices:[
+    { platform:'官网', price:'¥129', link:'https://www.myprotein.com/cn' },
+    { platform:'京东', price:'¥145', link:'https://search.jd.com/Search?keyword=myprotein乳清' },
+    { platform:'天猫', price:'¥139', link:'https://list.tmall.com/search_product.htm?q=myprotein' },
+  ]},
+  { brand:'Creapure 肌酸一水化合物 500g', cat:'creatine', prices:[
+    { platform:'京东', price:'¥108', link:'https://search.jd.com/Search?keyword=肌酸' },
+    { platform:'天猫', price:'¥115', link:'https://list.tmall.com/search_product.htm?q=肌酸' },
+    { platform:'拼多多', price:'¥89', link:'https://mobile.yangkeduo.com/search_result.html?search_key=肌酸' },
+  ]},
+  { brand:'Dymatize ISO100 乳清 2.27kg', cat:'protein', prices:[
+    { platform:'京东', price:'¥428', link:'https://search.jd.com/Search?keyword=dymatize' },
+    { platform:'天猫', price:'¥445', link:'https://list.tmall.com/search_product.htm?q=dymatize' },
+    { platform:'亚马逊', price:'¥399', link:'https://www.amazon.cn/s?k=dymatize+iso100' },
+  ]},
+  { brand:'C4 Original 前训练 195g', cat:'preworkout', prices:[
+    { platform:'京东', price:'¥168', link:'https://search.jd.com/Search?keyword=C4前训练' },
+    { platform:'天猫', price:'¥179', link:'https://list.tmall.com/search_product.htm?q=C4前训练' },
+    { platform:'iHerb直邮', price:'¥145', link:'https://iherb.com/c/pre-workout' },
+  ]},
+  { brand:'Ghost Legend 前训练 345g', cat:'preworkout', prices:[
+    { platform:'京东', price:'¥218', link:'https://search.jd.com/Search?keyword=ghost前训练' },
+    { platform:'天猫', price:'¥225', link:'https://list.tmall.com/search_product.htm?q=ghost+legend' },
+  ]},
+  { brand:'NOW Foods ZMA 800mg 90粒', cat:'hormone', prices:[
+    { platform:'京东', price:'¥89', link:'https://search.jd.com/Search?keyword=NOW+ZMA' },
+    { platform:'天猫', price:'¥95', link:'https://list.tmall.com/search_product.htm?q=NOW+ZMA' },
+    { platform:'iHerb直邮', price:'¥72', link:'https://iherb.com/c/zma' },
+  ]},
+  { brand:'KSM-66 南非醉茄 300mg 60粒', cat:'hormone', prices:[
+    { platform:'京东', price:'¥138', link:'https://search.jd.com/Search?keyword=KSM-66南非醉茄' },
+    { platform:'天猫', price:'¥149', link:'https://list.tmall.com/search_product.htm?q=南非醉茄' },
+    { platform:'iHerb直邮', price:'¥118', link:'https://iherb.com/c/ashwagandha' },
+    { platform:'拼多多', price:'¥109', link:'https://mobile.yangkeduo.com/search_result.html?search_key=南非醉茄' },
+  ]},
+  { brand:'Doctor\'s Best CoQ10 100mg 120粒', cat:'recovery', prices:[
+    { platform:'京东', price:'¥168', link:'https://search.jd.com/Search?keyword=辅酶Q10' },
+    { platform:'天猫', price:'¥179', link:'https://list.tmall.com/search_product.htm?q=辅酶Q10' },
+    { platform:'iHerb直邮', price:'¥145', link:'https://iherb.com/c/coq10' },
+  ]},
+  { brand:'Jarrow Curcumin 95 姜黄素 500mg 120粒', cat:'recovery', prices:[
+    { platform:'京东', price:'¥128', link:'https://search.jd.com/Search?keyword=姜黄素' },
+    { platform:'天猫', price:'¥135', link:'https://list.tmall.com/search_product.htm?q=姜黄素' },
+    { platform:'iHerb直邮', price:'¥108', link:'https://iherb.com/c/curcumin' },
+  ]},
+  { brand:'Nutricost Beta-Alanine 纯粉 500g', cat:'energy', prices:[
+    { platform:'京东', price:'¥99', link:'https://search.jd.com/Search?keyword=β丙氨酸' },
+    { platform:'天猫', price:'¥108', link:'https://list.tmall.com/search_product.htm?q=β丙氨酸' },
+    { platform:'iHerb直邮', price:'¥85', link:'https://iherb.com/c/beta-alanine' },
+  ]},
+  { brand:'Beet It 甜菜根浓缩粉 250g', cat:'energy', prices:[
+    { platform:'京东', price:'¥158', link:'https://search.jd.com/Search?keyword=甜菜根粉' },
+    { platform:'天猫', price:'¥165', link:'https://list.tmall.com/search_product.htm?q=甜菜根粉' },
+    { platform:'iHerb直邮', price:'¥138', link:'https://iherb.com/c/beet-root' },
+  ]},
+  { brand:'Caltrate 钙尔奇 液体钙 60粒', cat:'recovery', prices:[
+    { platform:'京东', price:'¥78', link:'https://search.jd.com/Search?keyword=钙尔奇液体钙' },
+    { platform:'天猫', price:'¥85', link:'https://list.tmall.com/search_product.htm?q=钙尔奇液体钙' },
+    { platform:'拼多多', price:'¥65', link:'https://mobile.yangkeduo.com/search_result.html?search_key=液体钙' },
+  ]},
+];
+
+/* ═══════════════ 逻辑 ═══════════════ */
+let rankFilter = 'all';
+let rankQuery  = '';
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['intro','rank','price'][i] === tab);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+}
+
+/* -- 补剂介绍 -- */
+function renderSuppl() {
+  document.getElementById('supplGrid').innerHTML = suppls.map(s => `
+    <div class="suppl-card" onclick="showDetail('${s.id}', this)">
+      <div class="suppl-icon">${s.icon}</div>
+      <div class="suppl-name">${s.name}</div>
+      <span class="suppl-tag">${s.tag}</span>
+      <div class="suppl-short">${s.short}</div>
+    </div>
+  `).join('');
+}
+
+function showDetail(id, el) {
+  const s = suppls.find(x => x.id === id);
+  document.querySelectorAll('.suppl-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const panel = document.getElementById('detailPanel');
+  document.getElementById('detailTitle').textContent = s.icon + '  ' + s.name + ' — 详细介绍';
+  document.getElementById('detailLong').textContent   = s.long;
+  document.getElementById('dosageRow').innerHTML = s.dosage.map(d => `<span class="dosage-pill">✓ ${d}</span>`).join('');
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* -- 排行 -- */
+function renderRank() {
+  const filtered = brands
+    .filter(b => (rankFilter === 'all' || b.cat === rankFilter)
+               && b.name.toLowerCase().includes(rankQuery.toLowerCase()))
+    .sort((a, b) => b.score - a.score);
+
+  const catLabel = { protein:'蛋白粉', creatine:'肌酸', preworkout:'前训练', vitamin:'维生素', recovery:'恢复&消炎', hormone:'激素&睡眠', energy:'能量&泵感' };
+
+  document.getElementById('rankBody').innerHTML = filtered.map((b, i) => {
+    const rankClass = ['rank-1','rank-2','rank-3'][i] || 'rank-other';
+    const starsHTML = Array.from({length:5}, (_,j) =>
+      `<span class="${j < Math.round(b.score) ? 'star-filled' : 'star-empty'}">★</span>`
+    ).join('');
+    const cpW = Math.round((b.cp / 5) * 100);
+    const originTag = b.origin === 'domestic'
+      ? `<span class="origin-tag origin-domestic">国产</span>`
+      : `<span class="origin-tag origin-intl">进口</span>`;
+
+    return `<tr>
+      <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+      <td>
+        <div style="font-weight:700;font-size:14px;">${b.name}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px;">${b.detail}</div>
+      </td>
+      <td style="font-size:13px;color:var(--text2);">${catLabel[b.cat] || b.cat}</td>
+      <td>
+        <div class="stars-bar">${starsHTML}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px;">${b.score}</div>
+      </td>
+      <td>
+        <div class="cp-bar-wrap"><div class="cp-bar-fill" style="width:${cpW}%"></div></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px;">${b.cp} / 5</div>
+      </td>
+      <td>${originTag}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterRank(cat, el) {
+  rankFilter = cat;
+  document.querySelectorAll('#rankFilters .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRank();
+}
+
+function searchBrand(q) {
+  rankQuery = q;
+  renderRank();
+}
+
+/* -- 比价 -- */
+let priceFilter = 'all';
+
+function renderPrice() {
+  const filtered = priceData.filter(p => priceFilter === 'all' || p.cat === priceFilter);
+  document.getElementById('priceList').innerHTML = filtered.map(p => `
+    <div class="price-card">
+      <div class="price-card-header">
+        <div class="price-brand">${p.brand}</div>
+        <span class="price-cat-tag">
+          ${{ protein:'蛋白粉', creatine:'肌酸', preworkout:'前训练', vitamin:'维生素', recovery:'恢复&消炎', hormone:'激素&睡眠', energy:'能量&泵感' }[p.cat] || p.cat}
+        </span>
+      </div>
+      <div class="platform-list">
+        ${p.prices.map(pl => `
+          <div class="platform-item">
+            <span class="platform-name">${pl.platform}</span>
+            <span class="platform-price">${pl.price}</span>
+            <a href="${pl.link}" target="_blank" class="platform-link">去买 →</a>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterPrice(cat, el) {
+  priceFilter = cat;
+  document.querySelectorAll('#priceFilters .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderPrice();
+}
+
+/* ═══════════════ 初始化 ═══════════════ */
+renderSuppl();
+renderRank();
+renderPrice();
+</script>
+</body>
+</html>
